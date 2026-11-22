@@ -69,6 +69,25 @@ class BuildCandidateTests(unittest.TestCase):
         b = opg.build_candidate("c14", 0, "baseline", vec, 0.0, Random(5), "sobol")
         self.assertEqual(a["operating_point_parameters"], b["operating_point_parameters"])
 
+    def test_max_global_load_scale_caps_every_regime(self):
+        regimes = ["baseline", "low_load", "summer_peak", "extreme_peak", "branch_derating"]
+        for regime in regimes:
+            for u in (0.0, 0.5, 1.0):
+                p = opg.build_candidate("c", 0, regime, [u] * 18, 0.0, Random(0), "sobol",
+                                        max_global_load_scale=0.75)["operating_point_parameters"]
+                self.assertLessEqual(p["global_load_scale"], 0.75 + 1e-12)
+                self.assertGreater(p["global_load_scale"], 0.0)
+                self.assertEqual(p["max_global_load_scale"], 0.75)
+        hi = opg.build_candidate("c", 0, "extreme_peak", [1.0] * 18, 0.0, Random(0), "sobol",
+                                 max_global_load_scale=0.75)["operating_point_parameters"]
+        lo = opg.build_candidate("c", 0, "extreme_peak", [0.0] * 18, 0.0, Random(0), "sobol",
+                                 max_global_load_scale=0.75)["operating_point_parameters"]
+        self.assertGreater(hi["global_load_scale"], lo["global_load_scale"])
+
+    def test_no_cap_leaves_params_unchanged(self):
+        p = opg.build_candidate("c", 0, "baseline", [0.5] * 18, 0.0, Random(0), "sobol")["operating_point_parameters"]
+        self.assertNotIn("max_global_load_scale", p)
+
 
 class BuildSnapshotCandidateTests(unittest.TestCase):
     def test_snapshot_fields(self):

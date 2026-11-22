@@ -380,8 +380,16 @@ def build_candidate(
     expansion: dict[str, Any] | None = None,
     transformer_tap_sigma: float = 0.0,
     transformer_shift_sigma: float = 0.0,
+    max_global_load_scale: float | None = None,
 ) -> dict[str, Any]:
     rr = _regime_ranges(regime)
+    # Optional load cap: a regime range whose upper bound exceeds the cap is
+    # scaled proportionally to [lo*cap/hi, cap], preserving its relative spread.
+    if max_global_load_scale is not None:
+        lo, hi = rr["global_load_scale"]
+        if hi > max_global_load_scale:
+            rr = dict(rr)
+            rr["global_load_scale"] = (lo * max_global_load_scale / hi, max_global_load_scale)
     # Tolerate shorter sample vectors from legacy callers (line-parameter and
     # cost-permutation dims 13-17 default to the stratum midpoint = no bias).
     if len(vec) < 18:
@@ -438,6 +446,8 @@ def build_candidate(
         params["transformer_tap_sigma"] = float(transformer_tap_sigma)
     if transformer_shift_sigma > 0.0:
         params["transformer_shift_sigma"] = float(transformer_shift_sigma)
+    if max_global_load_scale is not None:
+        params["max_global_load_scale"] = float(max_global_load_scale)
 
     scores = _compute_scores(params, regime, rng)
     dc_severity_score = min(1.0, 0.55 * scores["security_boundary_score"] + 0.45 * scores["contingency_severity_score"])

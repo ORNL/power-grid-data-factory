@@ -28,6 +28,12 @@ This documentation describes the purpose, architecture, setup, and reproducibili
 22. [Riker Complementary PF Campaign](riker_pf_campaign.md)
 23. [Complementary PF Campaign Plan and Roadmap](complementary_pf_campaign_plan.md)
 24. [Implemented Capabilities and Limitations](implemented_capabilities.md)
+25. [ACTIVSg82k Base-Case Infeasibility (known source-data defect)](activsg82k_base_case_infeasibility.md)
+
+## Known case-data issues
+
+- **ACTIVSg82k (SyntheticUSA) is infeasible at nominal load.** Ten branch ratings in the eastern block were lowered relative to ACTIVSg70k, which makes the published case DC- and AC-OPF infeasible at load scale 1.0. Low activsg82k convergence is expected; see [ACTIVSg82k Base-Case Infeasibility](activsg82k_base_case_infeasibility.md).
+- **MATPOWER `mpc.dcline` sections are dropped** by the parser and Julia conversion, so the three ACTIVSg82k interconnections are solved independently (same page).
 
 ## Intended audience
 

@@ -904,6 +904,48 @@ sources:
         archive_url: null
         expected_sha256: null
         required: false
+      # Derived from activsg82k by scripts/build_activsg82k_derived_cases.py
+      # (see docs/activsg82k_base_case_infeasibility.md). Not published by TAMU.
+      - case_id: activsg82k_rate_fix
+        grid_family: activsg
+        source_repository: tamu
+        source_origin: derived
+        source_file: activsg82k_rate_fix/extracted/case_SyntheticUSA_rate_fix.m
+        source_case_name: ACTIVSg82k (10 East-island rateA restored to ACTIVSg70k)
+        bus_count: 82000
+        exact_source_topology: true
+        exact_tamu_topology: true
+        related_case_ids: [activsg82k, activsg70k]
+        equivalent_case_ids: []
+        non_equivalent_similar_size_cases: []
+        acquisition_mode: derived
+        derivation_note: "activsg82k with rateA of the 10 East-island branches that differ from activsg70k set to the activsg70k value"
+        pglib_equivalent: null
+        case_page_url: null
+        archive_url: null
+        expected_sha256: null
+        derived_sha256: 5a5b080068f22a45f68d3f35c5238bcb7319260943a92562377a43d1b92e68d7
+        required: false
+      - case_id: activsg82k_topo_fix
+        grid_family: activsg
+        source_repository: tamu
+        source_origin: derived
+        source_file: activsg82k_topo_fix/extracted/case_SyntheticUSA_topo_fix.m
+        source_case_name: ACTIVSg82k (East-island topology restored to ACTIVSg70k)
+        bus_count: 82000
+        exact_source_topology: false
+        exact_tamu_topology: false
+        related_case_ids: [activsg82k, activsg70k]
+        equivalent_case_ids: []
+        non_equivalent_similar_size_cases: []
+        acquisition_mode: derived
+        derivation_note: "activsg82k minus East-island branches 30322-30839 x2, 54736-56767, 6991-13525; plus activsg70k rows 30304-30310 and 30839-30322"
+        pglib_equivalent: null
+        case_page_url: null
+        archive_url: null
+        expected_sha256: null
+        derived_sha256: bc90ab3a356341156196bfab2ab9724ee7a90c34f23faef715508c700199bacb
+        required: false
       - case_id: memphis2026
         grid_family: memphis_synthetic
         source_repository: tamu

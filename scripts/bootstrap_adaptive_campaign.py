@@ -33,6 +33,7 @@ def parse_args() -> argparse.Namespace:
     p.add_argument("--sequential-cascade-per-operating-point", type=int, default=0, help="Ordered sequential cascades per depth (0 disables cascades).")
     p.add_argument("--sequential-max-len", type=int, default=10, help="Maximum sequential cascade depth; capped at --max-k.")
     p.add_argument("--workers", type=int, default=1, help="Parallel workers for the enumeration stage (0=all cores).")
+    p.add_argument("--max-global-load-scale", type=float, default=None, help="Forwarded to create_operating_point.py (cap on global_load_scale).")
     return p.parse_args()
 
 
@@ -101,6 +102,8 @@ def main() -> None:
         "--out",
         str(op_jsonl),
     ]
+    if args.max_global_load_scale is not None:
+        create_cmd += ["--max-global-load-scale", str(args.max_global_load_scale)]
 
     enum_cmd = [
         sys.executable,

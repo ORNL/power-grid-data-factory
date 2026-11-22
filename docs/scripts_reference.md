@@ -151,6 +151,11 @@ Implemented workflow command:
   - Audits per-case source identity metadata and local availability from `configs/sources.yaml`.
   - Reports source lineage, acquisition mode, expected source file, checksum, TAMU correspondence, and PF/DC-OPF/AC-OPF readiness.
   - Enforces explicit non-equivalence metadata for similar-size but distinct grid families.
+- `scripts/build_activsg82k_infeasibility_variants.py`
+  - Builds the case JSONs behind [ACTIVSg82k Base-Case Infeasibility](activsg82k_base_case_infeasibility.md): the full 82k and 70k cases, the three 82k interconnections, and East-block variants with one group of ACTIVSg70k data restored.
+  - Prints the branch-rating and topology differences between the 82k East block and ACTIVSg70k. Solve outputs with `julia/debug_basecase.jl`.
+- `scripts/build_activsg82k_derived_cases.py`
+  - Writes the derived cases `activsg82k_rate_fix` and `activsg82k_topo_fix` to `external/tamu/<case_id>/extracted/` by patching only the branch rows of the published `.m` file, and writes a `derived_manifest.json` (sha256 plus changes) for each. It asserts the expected diff counts (10 ratings changed, 4 rows removed, 2 rows added) and refuses to overwrite existing outputs unless `--force` is given.
 - `scripts/export_manual_source_bundle.py`
   - Exports a git-tracked reproducibility bundle from manual TAMU case ingestion state.
   - Copies per-case manifests, checksums, and inventories into `data/imported/manual_sources/cases/`.

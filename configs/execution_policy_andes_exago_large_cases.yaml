@@ -35,3 +35,13 @@ cases:
     timeout_s: 36000
     tier: andes_large_grid
     reason: "82000-bus network, the largest case in the dataset."
+  activsg82k_rate_fix:
+    enabled: true
+    timeout_s: 36000
+    tier: andes_large_grid
+    reason: "Derived activsg82k (10 East-island ratings restored to activsg70k); same size as activsg82k."
+  activsg82k_topo_fix:
+    enabled: true
+    timeout_s: 36000
+    tier: andes_large_grid
+    reason: "Derived activsg82k (East-island topology restored to activsg70k); same size as activsg82k."

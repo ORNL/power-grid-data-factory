@@ -127,6 +127,8 @@ SEQ_CASCADE_PER_OP=${SEQ_CASCADE_PER_OP:-1}
 SEQ_MAX_LEN=${SEQ_MAX_LEN:-10}
 RESUME=${RESUME:-0}
 BOOTSTRAP_WORKERS=${BOOTSTRAP_WORKERS:-32}
+# Optional cap on global_load_scale (empty = no cap). See create_operating_point.py.
+MAX_GLOBAL_LOAD_SCALE=${MAX_GLOBAL_LOAD_SCALE:-}
 RESTART_SOURCE_RUNS_ROOT=${RESTART_SOURCE_RUNS_ROOT:-}
 RESTART_TERMINATION_STATUS=${RESTART_TERMINATION_STATUS:-ALMOST_LOCALLY_SOLVED}
 
@@ -217,7 +219,9 @@ if [[ "$RESUMING" == "0" && -n "$RESTART_SOURCE_RUNS_ROOT" ]]; then
     --output "$SELECTED_JSONL"
 elif [[ "$RESUMING" == "0" && "$RUN_BOOTSTRAP" == "1" ]]; then
   read -r -a CASE_ARRAY <<< "$CASES"
-  echo "[$(date -u +%FT%TZ)] Bootstrapping campaign candidates and round selection"
+  LOAD_CAP_ARGS=()
+  [[ -n "$MAX_GLOBAL_LOAD_SCALE" ]] && LOAD_CAP_ARGS=(--max-global-load-scale "$MAX_GLOBAL_LOAD_SCALE")
+  echo "[$(date -u +%FT%TZ)] Bootstrapping campaign candidates and round selection (max_global_load_scale=${MAX_GLOBAL_LOAD_SCALE:-none})"
   PYTHONPATH="$ROOT/src" "$PYBIN" "$BOOTSTRAP_SCRIPT" \
     --campaign-id "$CAMPAIGN_ID" \
     --config "$CONFIG" \
@@ -233,7 +237,8 @@ elif [[ "$RESUMING" == "0" && "$RUN_BOOTSTRAP" == "1" ]]; then
     --audit-fraction "$AUDIT_FRACTION" \
     --round-index "$ROUND_INDEX" \
     --seed "$SEED" \
-    --workers "$BOOTSTRAP_WORKERS"
+    --workers "$BOOTSTRAP_WORKERS" \
+    "${LOAD_CAP_ARGS[@]}"
 else
   echo "[$(date -u +%FT%TZ)] Skipping bootstrap (RESUMING=$RESUMING RUN_BOOTSTRAP=$RUN_BOOTSTRAP)"
 fi

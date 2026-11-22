@@ -99,6 +99,12 @@ def parse_args() -> argparse.Namespace:
         help="Per-sample transformer phase-shift sweep magnitude in degrees (additive, U[-sigma,+sigma)). Only affects transformers. 0 (default) = off. Requires run_opf_expansion.jl to be observed.",
     )
     p.add_argument(
+        "--max-global-load-scale",
+        type=float,
+        default=None,
+        help="Cap on global_load_scale. Regime ranges above the cap are scaled proportionally to [lo*cap/hi, cap]. Default: no cap.",
+    )
+    p.add_argument(
         "--load-snapshots",
         choices=["auto", "off"],
         default="auto",
@@ -184,10 +190,12 @@ def main() -> None:
                     expansion=expansion,
                     transformer_tap_sigma=args.transformer_tap_sigma,
                     transformer_shift_sigma=args.transformer_shift_sigma,
+                    max_global_load_scale=args.max_global_load_scale,
                 )
             )
 
-        if args.load_snapshots == "auto":
+        # Snapshot candidates use global_load_scale 1.0, which a sub-1.0 cap excludes.
+        if args.load_snapshots == "auto" and (args.max_global_load_scale is None or args.max_global_load_scale >= 1.0):
             registry = load_snapshot_registry(repo_root, case_id)
             snapshots = list((registry or {}).get("snapshots", {}).values()) if registry else []
             for j, snapshot in enumerate(snapshots):
