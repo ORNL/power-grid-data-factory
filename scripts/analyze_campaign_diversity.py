@@ -8,16 +8,22 @@ import json
 import math
 import subprocess
 import sys
+from concurrent.futures import ProcessPoolExecutor
+from functools import partial
 from pathlib import Path
 from typing import Any
 
 try:
-    from grid_data_factory.diversity.audit import AuditConfig, audit_ledgers, discover_shard_ledgers
+    from grid_data_factory.diversity.audit import (
+        AuditConfig, discover_shard_ledgers, merge_audit_partials, scan_ledgers
+    )
     from grid_data_factory.storage import paths
 except ModuleNotFoundError:
     _repo_root = Path(__file__).resolve().parents[1]
     sys.path.insert(0, str(_repo_root / "src"))
-    from grid_data_factory.diversity.audit import AuditConfig, audit_ledgers, discover_shard_ledgers
+    from grid_data_factory.diversity.audit import (
+        AuditConfig, discover_shard_ledgers, merge_audit_partials, scan_ledgers
+    )
     from grid_data_factory.storage import paths
 
 
@@ -48,6 +54,7 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--block-size", type=int, default=None)
     parser.add_argument("--output-dir", default="")
     parser.add_argument("--allow-missing-ledgers", action="store_true")
+    parser.add_argument("--workers", type=int, default=1, help="Processes used to scan ledgers.")
     return parser.parse_args()
 
 
@@ -205,7 +212,13 @@ def main() -> None:
     if not ledgers:
         raise SystemExit("No diversity ledgers found")
 
-    report, sample_rows = audit_ledgers(ledgers, config)
+    if args.workers > 1:
+        chunks = [ledgers[index::args.workers] for index in range(min(args.workers, len(ledgers)))]
+        with ProcessPoolExecutor(len(chunks)) as pool:
+            partials = list(pool.map(partial(scan_ledgers, config=config), chunks))
+    else:
+        partials = [scan_ledgers(ledgers, config)]
+    report, sample_rows = merge_audit_partials(partials, config)
     report.update(
         {
             "campaign_id": args.campaign_id,
